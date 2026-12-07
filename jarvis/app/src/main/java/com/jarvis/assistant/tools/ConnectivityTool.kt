@@ -78,7 +78,7 @@ class ConnectivityTool : Tool {
         }.getOrDefault(false)
         val now = runCatching { adapter.isEnabled }.getOrNull()
         if (done && now == target) return "Bluetooth ${if (target) "on" else "off"}."
-        val panel = Intent(Settings.Panel.ACTION_BLUETOOTH).apply {
+        val panel = Intent(Settings.ACTION_BLUETOOTH_SETTINGS).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         return try {
