@@ -200,8 +200,9 @@ class SherpaTtsEngine(private val context: Context) : SpeechOutput {
     /**
      * Which voice directory speaks: (1) the user's explicit choice from the
      * voice-pack manager, (2) the legacy flat layout adb-pushed under
-     * voice/tts/, (3) any installed pack — deterministic alphabetical order
-     * so the same device always picks the same voice.
+     * voice/tts/, (3) any installed pack — Hindi Rohan first (the default
+     * voice for Akshit's build), then deterministic alphabetical order so
+     * the same device always picks the same voice.
      */
     private fun activeVoiceDir(): File? {
         val root = modelDir(appContext)
@@ -214,7 +215,7 @@ class SherpaTtsEngine(private val context: Context) : SpeechOutput {
         if (modelFilesPresent(root)) return root
         return root.listFiles { f -> f.isDirectory }
             ?.filter { modelFilesPresent(it) }
-            ?.minByOrNull { it.name }
+            ?.minWithOrNull(compareBy({ !it.name.contains("hi_IN-rohan") }, { it.name }))
     }
 
     companion object {

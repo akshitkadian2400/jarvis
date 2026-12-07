@@ -61,24 +61,24 @@ class VoicePackManager(
 
     val catalog = listOf(
         VoiceEntry(
-            id = "vits-piper-en_GB-alan-medium-int8",
-            dirName = "vits-piper-en_GB-alan-medium-int8",
-            title = "Alan — English (UK), the default butler",
-            langLabel = "English",
-            sizeLabel = "~65 MB",
-            gender = "masculine",
-            replyLang = "en",
-            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alan-medium-int8.tar.bz2",
-        ),
-        VoiceEntry(
             id = "vits-piper-hi_IN-rohan-medium-int8",
             dirName = "vits-piper-hi_IN-rohan-medium-int8",
-            title = "Rohan — Hindi (भारत)",
+            title = "Rohan — Hindi (भारत), the default voice",
             langLabel = "हिन्दी",
             sizeLabel = "~65 MB",
             gender = "masculine",
             replyLang = "hi",
             url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-hi_IN-rohan-medium-int8.tar.bz2",
+        ),
+        VoiceEntry(
+            id = "vits-piper-en_GB-alan-medium-int8",
+            dirName = "vits-piper-en_GB-alan-medium-int8",
+            title = "Alan — English (UK), the butler",
+            langLabel = "English",
+            sizeLabel = "~65 MB",
+            gender = "masculine",
+            replyLang = "en",
+            url = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_GB-alan-medium-int8.tar.bz2",
         ),
         VoiceEntry(
             id = "vits-piper-hi_IN-priyamvada-medium-int8",
@@ -170,8 +170,11 @@ class VoicePackManager(
 
     /** The reply-language hint the Orchestrator adds to the system prompt. */
     fun activeReplyLang(): String {
-        val dir = prefs().getString(PREF_VOICE, null) ?: return "auto"
-        return catalog.firstOrNull { it.dirName == dir }?.replyLang ?: "auto"
+        val dir = prefs().getString(PREF_VOICE, null)
+        if (dir != null) return catalog.firstOrNull { it.dirName == dir }?.replyLang ?: "auto"
+        // No explicit choice yet: the default voice is Hindi Rohan (see
+        // SherpaTtsEngine.activeVoiceDir), so hint Hindi when it is installed.
+        return if (installedVoices().any { it.name.contains("hi_IN-rohan") }) "hi" else "auto"
     }
 
     /**

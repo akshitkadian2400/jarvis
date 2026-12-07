@@ -38,7 +38,7 @@ class ChatViewModel(private val appContext: Context) {
         val partialTranscript: String = "",
         val speaking: Boolean = false,
         val handsFree: Boolean = false,
-        val webEnabled: Boolean = true,
+        val webEnabled: Boolean = false,
         val wakeArmed: Boolean = false,
         val sttName: String = "",
         val ttsName: String = "",

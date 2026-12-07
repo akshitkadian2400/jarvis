@@ -28,6 +28,12 @@ import com.jarvis.assistant.tools.TimerTool
 import com.jarvis.assistant.tools.WeatherTool
 import com.jarvis.assistant.tools.WebSearchTool
 import com.jarvis.assistant.tools.WikipediaTool
+// Akshit custom tools (offline Jarvis build)
+import com.jarvis.assistant.tools.BatteryTool
+import com.jarvis.assistant.tools.ConnectivityTool
+import com.jarvis.assistant.tools.MusicTool
+import com.jarvis.assistant.tools.OpenAppTool
+import com.jarvis.assistant.tools.WhatsAppTool
 import com.jarvis.assistant.web.WebFetcher
 
 /**
@@ -118,6 +124,12 @@ object ServiceLocator {
                 register(SmsTool())
                 register(CalendarTool())
                 register(ScreenTool())
+                // Akshit custom tools (offline Jarvis build)
+                register(OpenAppTool())
+                register(WhatsAppTool())
+                register(ConnectivityTool())
+                register(BatteryTool())
+                register(MusicTool())
             }
 
             orchestrator = Orchestrator(
@@ -147,9 +159,9 @@ object ServiceLocator {
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
 
-    /** Web layer state — ON by default (Session 6 decision), user-revocable. */
+    /** Web layer state — OFF by default (Akshit custom build: offline-first), user-revocable. */
     fun isWebEnabled(context: Context): Boolean =
-        prefs(context).getBoolean(KEY_WEB, true)
+        prefs(context).getBoolean(KEY_WEB, false)
 
     fun setWebEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_WEB, enabled).apply()
