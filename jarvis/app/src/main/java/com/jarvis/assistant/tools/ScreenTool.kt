@@ -18,7 +18,7 @@ class ScreenTool : Tool {
 
     override suspend fun execute(args: Map<String, String>, context: ToolContext): String {
         val service = ScreenReaderService.instance
-            ?: return "[error] screen context is off — the user must enable JARVIS under " +
+            ?: return "[error] screen context is off — the user must enable ULTRON under " +
                 "Settings → Accessibility for screen reading. Answer without it."
         val snap = service.snapshot()
         if (snap.isBlank()) {

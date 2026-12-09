@@ -60,6 +60,23 @@ class ChatTemplateTest {
     }
 
     @Test
+    fun `gemini renders plain text with no special tokens`() {
+        val t = ChatTemplate.gemini()
+        val prompt = t.render("SYS", convo)
+        assertTrue(prompt.startsWith("System:\nSYS"))
+        assertTrue(prompt.contains("User:\nhello"))
+        assertTrue(prompt.contains("Tool result:\nTOOL_RESULT datetime"))
+        assertTrue(prompt.endsWith("Assistant:\n"))
+        assertTrue(!prompt.contains("<|im_start|>"))
+    }
+
+    @Test
+    fun `gemini stripStops only trims`() {
+        val t = ChatTemplate.gemini()
+        assertEquals("done", t.stripStops("  done  "))
+    }
+
+    @Test
     fun `unknown families default to chatml`() {
         assertEquals(
             ChatTemplate.forModelFile("Qwen3-1.7B.gguf").family,
