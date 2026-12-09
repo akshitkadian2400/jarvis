@@ -12,7 +12,7 @@ android {
     ndkVersion = "27.0.12077973"
 
     defaultConfig {
-        applicationId = "com.jarvis.assistant"
+        applicationId = "com.ultron.assistant"
         minSdk = 26          // adaptive icons (mipmap-anydpi-v26), FGS types checked at runtime
         targetSdk = 35
         versionCode = 1
@@ -67,7 +67,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
 
-    // web layer — the ONLY networking code is web/WebFetcher.kt (OkHttp)
+    // networking: web/WebFetcher.kt (web tools) + llm/GeminiEngine.kt (Gemini brain) share OkHttp
     implementation(libs.okhttp)
     // Readability-style article extraction (also parses the Google News RSS)
     implementation(libs.jsoup)

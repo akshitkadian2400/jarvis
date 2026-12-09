@@ -100,7 +100,7 @@ import kotlin.math.sin
 @Composable
 fun ChatScreen(overlay: Boolean = false) {
     val vm = remember { ServiceLocator.viewModel }
-        ?: return Text("JARVIS is initializing…", modifier = Modifier.padding(24.dp))
+        ?: return Text("ULTRON is initializing…", modifier = Modifier.padding(24.dp))
     val ui by vm.state.collectAsState()
     val messages by ServiceLocator.chatLog.messages.collectAsState()
 
@@ -143,7 +143,7 @@ private fun StarkLabConsole(
                     ReactorDot(pulsing = ui.speaking || ui.listening || ui.generating)
                     Spacer(Modifier.size(10.dp))
                     Text(
-                        "J.A.R.V.I.S",
+                        "U.L.T.R.O.N",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
                         color = StarkCyan,
@@ -187,7 +187,7 @@ private fun StarkLabConsole(
                     FilterChip(
                         selected = ui.webEnabled,
                         onClick = { vm.toggleWeb() },
-                        label = { Text(if (ui.webEnabled) "🌐 WEB LINK" else "✈ OFFLINE", fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 0.6.sp) },
+                        label = { Text(if (ui.webEnabled) "🌐 WEB TOOLS" else "✈ WEB OFF", fontFamily = FontFamily.Monospace, fontSize = 11.sp, letterSpacing = 0.6.sp) },
                         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
                             selectedContainerColor = StarkCyan.copy(alpha = 0.18f),
                             selectedLabelColor = StarkCyanGlow,
@@ -243,7 +243,7 @@ private fun StarkLabConsole(
                         )
                     com.jarvis.assistant.chat.ChatViewModel.ModelState.NONE ->
                         Text(
-                            "⚠ NO BRAIN INSTALLED — TAP TO DOWNLOAD",
+                            "⚠ NO API KEY — TAP TO ADD KEY",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 10.sp,
                             letterSpacing = 0.6.sp,
@@ -418,7 +418,7 @@ private fun StarkLabConsole(
                     value = input,
                     onValueChange = { input = it },
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Ask J.A.R.V.I.S…", color = StarkDim, fontFamily = FontFamily.Monospace, fontSize = 13.sp) },
+                    placeholder = { Text("Ask ULTRON…", color = StarkDim, fontFamily = FontFamily.Monospace, fontSize = 13.sp) },
                     shape = RoundedCornerShape(14.dp),
                     singleLine = false,
                     maxLines = 4,
@@ -486,7 +486,7 @@ private fun StarkLabConsole(
     }
 }
 
-/** Every URL JARVIS has fetched — the visible half of the privacy contract. Stark glass. */
+/** Every URL ULTRON has fetched — the visible half of the privacy contract. Stark glass. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun FetchLogSheet(onDismiss: () -> Unit) {
@@ -525,7 +525,7 @@ private fun FetchLogSheet(onDismiss: () -> Unit) {
                     letterSpacing = 0.6.sp,
                 )
                 Text(
-                    "Every URL JARVIS fetched this session (newest last). Wake word, speech and the LLM never touch the network.",
+                    "Every URL ULTRON fetched this session (newest last). Wake word and speech stay on this phone; the brain (Gemini) sends your chats to Google.",
                     style = MaterialTheme.typography.bodySmall,
                     color = StarkDim,
                     fontFamily = FontFamily.Monospace,
@@ -825,7 +825,7 @@ private fun HelmetHUD(
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.alpha(0.78f)) {
                             recent.takeLast(2).forEach { msg ->
                                 Text(
-                                    "${if (msg.role == Role.USER) "YOU" else "JARVIS"}: ${msg.content.take(130)}",
+                                    "${if (msg.role == Role.USER) "YOU" else "ULTRON"}: ${msg.content.take(130)}",
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 10.sp,
                                     letterSpacing = 0.4.sp,
@@ -897,7 +897,7 @@ private fun HelmetHUD(
                         value = kbdInput,
                         onValueChange = { kbdInput = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Ask J.A.R.V.I.S…", fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = StarkDim) },
+                        placeholder = { Text("Ask ULTRON…", fontFamily = FontFamily.Monospace, fontSize = 13.sp, color = StarkDim) },
                         shape = RoundedCornerShape(14.dp),
                         singleLine = false,
                         maxLines = 3,
@@ -974,7 +974,7 @@ private fun SummonBanner(tick: Int) {
         exit = fadeOut(tween(420)),
     ) {
         Text(
-            "◈ J.A.R.V.I.S ◈",
+            "◈ U.L.T.R.O.N ◈",
             fontFamily = FontFamily.Monospace,
             fontSize = 12.sp,
             letterSpacing = 4.2.sp,
