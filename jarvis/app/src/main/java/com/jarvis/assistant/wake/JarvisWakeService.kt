@@ -16,7 +16,7 @@ import com.jarvis.assistant.MainActivity
 import com.jarvis.assistant.assistant.AssistantActivity
 
 /**
- * Always-on "Hey JARVIS" wake word listener — a microphone-type foreground
+ * Always-on "Hey ULTRON" wake word listener — a microphone-type foreground
  * service with a persistent (low-priority) notification.
  *
  * Lifecycle semantics (Session 9, deliberately chosen):
@@ -117,7 +117,7 @@ class JarvisWakeService : Service() {
                     "Wake word listener",
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
-                    description = "Shows while \"Hey JARVIS\" listening is armed"
+                    description = "Shows while \"Hey Ultron\" listening is armed"
                     setShowBadge(false)
                 }
             )
@@ -131,8 +131,8 @@ class JarvisWakeService : Service() {
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
-            .setContentTitle("JARVIS is listening")
-            .setContentText("Say \"Hey JARVIS\" to summon")
+            .setContentTitle("ULTRON is listening")
+            .setContentText("Say \"Hey Ultron\" to summon")
             .setOngoing(true)
             .setSilent(true)
             .setContentIntent(contentIntent)

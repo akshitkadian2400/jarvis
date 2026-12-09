@@ -12,8 +12,9 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * THE ONLY NETWORKING CLASS IN THE APP. Audit the whole privacy story by
- * reading this one file.
+ * Networking for the web TOOLS (search, news, Wikipedia). The ULTRON brain
+ * (llm/GeminiEngine.kt) is the only other networking code — it calls the
+ * Gemini API. Audit the privacy story by reading these two files.
  *
  * Design:
  *  - every fetch carries zero user data — just the URL;
@@ -166,6 +167,6 @@ class WebFetcher(context: Context) {
         private const val LOG_LIMIT = 200
         private const val MAX_BYTES = 1_500_000
         private const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14) JARVIS/0.1 (local-first assistant)"
+            "Mozilla/5.0 (Linux; Android 14) ULTRON/0.1 (Gemini online brain; web tools)"
     }
 }

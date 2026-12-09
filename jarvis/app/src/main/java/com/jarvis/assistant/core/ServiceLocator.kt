@@ -6,7 +6,8 @@ import com.jarvis.assistant.agent.Orchestrator
 import com.jarvis.assistant.agent.ToolRegistry
 import com.jarvis.assistant.chat.ChatLog
 import com.jarvis.assistant.llm.ChatTemplate
-import com.jarvis.assistant.llm.LlamaCppEngine
+import com.jarvis.assistant.llm.GeminiEngine
+import com.jarvis.assistant.llm.LlmEngine
 import com.jarvis.assistant.llm.ModelManager
 import com.jarvis.assistant.memory.MemoryStore
 import com.jarvis.assistant.speech.AndroidTtsEngine
@@ -44,7 +45,8 @@ import com.jarvis.assistant.web.WebFetcher
  * Engine selection (graceful degrade):
  *   STT: sherpa zipformer when files/voice/asr is installed → system STT
  *   TTS: sherpa piper/vits when files/voice/tts is installed → system TTS
- *   LLM: whatever GGUF is in files/models (ChatViewModel reports if absent)
+ *   LLM: ULTRON brain — Gemini online via the user's free API key (entered
+ *     in ⬇ LAB). No GGUF model is needed or loaded.
  */
 object ServiceLocator {
 
@@ -61,7 +63,7 @@ object ServiceLocator {
         private set
     lateinit var voicePacks: com.jarvis.assistant.llm.VoicePackManager
         private set
-    lateinit var engine: LlamaCppEngine
+    lateinit var engine: LlmEngine
         private set
     lateinit var registry: ToolRegistry
         private set
@@ -108,7 +110,7 @@ object ServiceLocator {
                         ?: stt
                 },
             )
-            engine = LlamaCppEngine()
+            engine = GeminiEngine(apiKeyProvider = { geminiApiKey(app) })
 
             registry = ToolRegistry().apply {
                 register(WeatherTool())
@@ -134,9 +136,7 @@ object ServiceLocator {
 
             orchestrator = Orchestrator(
                 engine = engine,
-                template = ChatTemplate.forModelFile(
-                    modelManager.activeModel()?.name ?: "qwen3.gguf"
-                ),
+                template = ChatTemplate.gemini(),
                 registry = registry,
                 memory = memory,
                 replyLanguage = { voicePacks.activeReplyLang() },
@@ -159,13 +159,23 @@ object ServiceLocator {
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences("jarvis", Context.MODE_PRIVATE)
 
-    /** Web layer state — OFF by default (Akshit custom build: offline-first), user-revocable. */
+    /** Web TOOLS state — OFF by default (the ULTRON brain is online regardless), user-revocable. */
     fun isWebEnabled(context: Context): Boolean =
         prefs(context).getBoolean(KEY_WEB, false)
 
     fun setWebEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit().putBoolean(KEY_WEB, enabled).apply()
     }
+
+    /** Gemini API key (ULTRON brain) — stored only in this app's private prefs. */
+    fun geminiApiKey(context: Context): String =
+        prefs(context).getString(KEY_GEMINI_API_KEY, "") ?: ""
+
+    fun setGeminiApiKey(context: Context, key: String) {
+        prefs(context).edit().putString(KEY_GEMINI_API_KEY, key.trim()).apply()
+    }
+
+    fun hasGeminiApiKey(context: Context): Boolean = geminiApiKey(context).isNotBlank()
 
     /** Whether the user armed the wake listener (survives restarts of the app). */
     fun isWakeArmed(context: Context): Boolean =
@@ -183,6 +193,7 @@ object ServiceLocator {
     }
 
     private const val KEY_WEB = "web_enabled"
+    private const val KEY_GEMINI_API_KEY = "gemini_api_key"
     private const val KEY_WAKE = "wake_armed"
     private const val KEY_HANDS_FREE = "hands_free"
 }

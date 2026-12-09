@@ -7,13 +7,14 @@ import com.jarvis.assistant.chat.Role
  * Hand-rolled chat templates for the big four GGUF families, detected from the
  * model filename (Qwen → ChatML, Gemma, Llama-3, Phi-3). Exotic GGUFs may need
  * an extra entry here — the parser is deliberately table-driven to make that a
- * three-line change.
+ * three-line change. ULTRON adds a fifth family, GEMINI: plain text with no
+ * special tokens, for the Gemini cloud brain.
  *
  * The native layer receives one fully-rendered prompt string; stop sequences
  * are *not* enforced natively (generation ends on EOG), so [stripStops] must
  * be applied to anything we show or feed back into history.
  */
-enum class Family { CHATML, GEMMA, LLAMA3, PHI3 }
+enum class Family { CHATML, GEMMA, LLAMA3, PHI3, GEMINI }
 
 class ChatTemplate private constructor(val family: Family) {
 
@@ -28,6 +29,9 @@ class ChatTemplate private constructor(val family: Family) {
                 else                            -> ChatTemplate(Family.CHATML)
             }
         }
+
+        /** Plain-text template for the Gemini (ULTRON) cloud brain — no GGUF markers. */
+        fun gemini(): ChatTemplate = ChatTemplate(Family.GEMINI)
     }
 
     /** Per-family strings that signal "the assistant is done". */
@@ -36,6 +40,7 @@ class ChatTemplate private constructor(val family: Family) {
         Family.GEMMA  -> listOf("<end_of_turn>", "<start_of_turn>")
         Family.LLAMA3 -> listOf("<|eot_id|>", "<|start_header_id|>")
         Family.PHI3   -> listOf("<|end|>", "<|assistant|>", "<|system|>", "<|user|>")
+        Family.GEMINI -> emptyList() // plain text — nothing to strip
     }
 
     /** Truncates the text at the first stop string and trims. */
@@ -108,6 +113,21 @@ class ChatTemplate private constructor(val family: Family) {
                         .append(m.content).append("<|eot_id|>")
                 }
                 sb.append("<|start_header_id|>assistant<|end_header_id|>\n\n")
+            }
+
+            Family.GEMINI -> {
+                // Plain text for a cloud model: roles as labels, no special tokens.
+                sb.append("System:\n").append(system).append("\n\n")
+                for (m in messages) {
+                    val role = when (m.role) {
+                        Role.TOOL -> "Tool result"
+                        Role.USER -> "User"
+                        Role.ASSISTANT -> "Assistant"
+                        Role.SYSTEM -> "System"
+                    }
+                    sb.append(role).append(":\n").append(m.content).append("\n\n")
+                }
+                sb.append("Assistant:\n")
             }
 
             Family.PHI3 -> {

@@ -77,8 +77,8 @@ FIXES = [
      "tile subtitle API-29 guard"),
 
     # Phase C — butler features
-    ("agent/Orchestrator.kt", "modeled on Tony Stark's AI butler",
-     "C1 butler persona in system prompt"),
+    ("agent/Orchestrator.kt", "You are ULTRON",
+     "ULTRON persona in system prompt (replaces JARVIS butler line)"),
     ("speech/SherpaTtsEngine.kt", "SPEECH_RATE = 0.95f",
      "C2 measured butler delivery rate"),
     ("chat/Briefing.kt", "object Briefing",
