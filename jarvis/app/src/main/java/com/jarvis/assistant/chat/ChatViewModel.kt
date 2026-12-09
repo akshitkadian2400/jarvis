@@ -28,7 +28,7 @@ class ChatViewModel(private val appContext: Context) {
     enum class ModelState { NONE, LOADING, READY, FAILED }
 
     data class UiState(
-        val engineStatus: String = "no model loaded",
+        val engineStatus: String = "no API key — open ⬇ LAB",
         val modelName: String? = null,
         val modelState: ModelState = ModelState.NONE,
         val generating: Boolean = false,
@@ -78,48 +78,28 @@ class ChatViewModel(private val appContext: Context) {
     private var loadRetryArmed = true
 
     /**
-     * Loads the active (or largest) GGUF automatically — every app start,
-     * no taps required. Failures are VISIBLE (modelState = FAILED) and can be
-     * tapped to retry; one automatic retry fires after a short pause, because
-     * the first cold read of a multi-GB file on some storages is slow.
+     * ULTRON brain check: the brain is Gemini online — "loaded" just means a
+     * Gemini API key is saved (paste it in ⬇ LAB). No GGUF download needed.
+     * The state is VISIBLE (modelState = FAILED/NONE) and tapping the status
+     * line retries the check.
      */
     fun loadModelIfIdle(force: Boolean = false) {
         val engine = ServiceLocator.engine
         if (engine.isLoaded()) {
-            _state.update { it.copy(modelState = ModelState.READY) }
-            return
-        }
-        val model = ServiceLocator.modelManager.activeModel()
-        if (model == null) {
             _state.update {
                 it.copy(
-                    engineStatus = "no brain installed — tap ⬇ LAB to download one",
-                    modelState = ModelState.NONE,
+                    engineStatus = "ready · Gemini online",
+                    modelName = "Gemini (online)",
+                    modelState = ModelState.READY,
                 )
             }
             return
         }
-        if (!force && _state.value.modelState == ModelState.LOADING) return
         _state.update {
-            it.copy(engineStatus = "loading ${model.name}…", modelName = model.name, modelState = ModelState.LOADING)
-        }
-        scope.launch(Dispatchers.IO) {
-            val ok = engine.load(model.absolutePath, CTX_LEN, decodeThreads)
-            if (ok) {
-                ServiceLocator.orchestrator.template = ChatTemplate.forModelFile(model.name)
-                _state.update {
-                    it.copy(engineStatus = "ready · ${model.name}", modelState = ModelState.READY)
-                }
-            } else if (loadRetryArmed) {
-                loadRetryArmed = false
-                _state.update { it.copy(engineStatus = "load hiccup — retrying ${model.name}…") }
-                kotlinx.coroutines.delay(1500)
-                if (!engine.isLoaded()) loadModelIfIdle(force = true)
-            } else {
-                _state.update {
-                    it.copy(engineStatus = "failed to load ${model.name}", modelState = ModelState.FAILED)
-                }
-            }
+            it.copy(
+                engineStatus = "no API key — open ⬇ LAB and paste your free Gemini key",
+                modelState = ModelState.NONE,
+            )
         }
     }
 
@@ -169,7 +149,7 @@ class ChatViewModel(private val appContext: Context) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return
 
-        // "Good morning, JARVIS" → the briefing, no LLM round needed
+        // "Good morning, ULTRON" → the briefing, no LLM round needed
         if (Briefing.matchesIntent(trimmed)) {
             deliverBriefing(force = true)
             return
@@ -190,9 +170,9 @@ class ChatViewModel(private val appContext: Context) {
                         ModelState.LOADING ->
                             "Still warming up my brain, sir — give it a few seconds."
                         ModelState.FAILED ->
-                            "My brain failed to load. Tap the red status line to retry, or open ⬇ LAB."
+                            "My brain failed to reach Gemini. Check your connection and API key, or open ⬇ LAB."
                         else ->
-                            "I have no brain installed, sir. Open ⬇ LAB and download one — they live entirely on this phone."
+                            "I need a Gemini API key, sir. Open ⬇ LAB and paste your free key from Google AI Studio — it stays on this phone."
                     }
                     ServiceLocator.chatLog.add(Role.ASSISTANT, msg)
                     return@launch

@@ -16,17 +16,17 @@ import com.k2fsa.sherpa.onnx.OnlineTransducerModelConfig
 import java.io.File
 
 /**
- * "Hey JARVIS" detection, two drivers:
+ * "Hey ULTRON" detection, two drivers:
  *
  *  1. [KwsWakeDriver] (preferred) — sherpa's bilingual KWS zipformer (3M
- *     params, int8, ≈4.4 MB) with phoneme-based custom keywords. "JARVIS"
- *     needs zero training: CMU phonemes `JARVIS @JH @AA1 @R @V @AH0 @S` are
+ *     params, int8, ≈4.4 MB) with phoneme-based custom keywords. "ULTRON"
+ *     needs zero training: CMU phonemes `ULTRON @AH1 @L @T @R @AA0 @N` are
  *     installed as keywords.txt. If detection is flaky, edit the phonemes or
- *     the threshold below; delete keywords.txt to let JARVIS regenerate the
+ *     the threshold below; delete keywords.txt to let ULTRON regenerate the
  *     default.
  *
  *  2. [AsrPhraseWakeDriver] (fallback) — reuses the streaming ASR model and
- *     fires on the phrase "hey jarvis" appearing in the live transcript.
+ *     fires on the phrase "hey ultron" appearing in the live transcript.
  *     Heavier on battery; used only when no KWS model is installed.
  *
  * Both drivers stop non-blocking: the mic loop flips an atomic and cleans up
@@ -136,7 +136,7 @@ private class MicLoop {
  */
 class KwsWakeDriver(private val context: Context) : WakeDriver {
 
-    override val name = "kws (hey jarvis)"
+    override val name = "kws (hey ultron)"
 
     private var spotter: KeywordSpotter? = null
     private var stream: OnlineStream? = null
@@ -184,7 +184,7 @@ class KwsWakeDriver(private val context: Context) : WakeDriver {
                 s.acceptWaveform(chunk, MicLoop.SAMPLE_RATE)
                 while (sp.isReady(s)) sp.decode(s)
                 val keyword = sp.getResult(s).keyword
-                if (keyword.contains("JARVIS", ignoreCase = true)) {
+                if (keyword.contains("ULTRON", ignoreCase = true)) {
                     sp.reset(s) // consume the detection, keep listening
                     onDetected()
                 }
@@ -220,7 +220,7 @@ class KwsWakeDriver(private val context: Context) : WakeDriver {
 
     companion object {
         /** CMU phoneme spelling — tweak here if detection is flaky. */
-        const val DEFAULT_KEYWORDS = "JARVIS @JH @AA1 @R @V @AH0 @S"
+        const val DEFAULT_KEYWORDS = "ULTRON @AH1 @L @T @R @AA0 @N"
 
         // Tuning knobs surfaced in the README tuning table.
         const val KEYWORDS_SCORE = 1.4f
@@ -236,13 +236,13 @@ class KwsWakeDriver(private val context: Context) : WakeDriver {
 }
 
 /**
- * ASR-phrase fallback driver: fires when "hey jarvis" / "jarvis" shows up in
+ * ASR-phrase fallback driver: fires when "hey ultron" / "ultron" shows up in
  * the live transcript of the streaming STT model. Works with zero extra
  * downloads when the ASR model is already installed.
  */
 class AsrPhraseWakeDriver(private val context: Context) : WakeDriver {
 
-    override val name = "asr-phrase (hey jarvis)"
+    override val name = "asr-phrase (hey ultron)"
 
     private var recognizer: OnlineRecognizer? = null
     private var stream: OnlineStream? = null
@@ -312,7 +312,7 @@ class AsrPhraseWakeDriver(private val context: Context) : WakeDriver {
     }
 
     companion object {
-        private val PHRASES = listOf("hey jarvis", "hey jervis", "jarvis")
+        private val PHRASES = listOf("hey ultron", "ultron")
     }
 }
 

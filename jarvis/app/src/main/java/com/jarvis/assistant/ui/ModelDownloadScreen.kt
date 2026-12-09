@@ -22,6 +22,12 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,8 +49,6 @@ import com.jarvis.assistant.ui.hud.HexGridOverlay
 fun ModelDownloadDialog(onDismiss: () -> Unit) {
 
     val vm = ServiceLocator.viewModel
-    val downloader = ServiceLocator.modelDownloader
-    val states by downloader.states.collectAsState()
     val packs = ServiceLocator.voicePacks
     val voiceStates by packs.states.collectAsState()
 
@@ -64,7 +68,7 @@ fun ModelDownloadDialog(onDismiss: () -> Unit) {
                         .padding(horizontal = 7.dp, vertical = 3.dp),
                 ) {
                     Text(
-                        "⬢ STARK LAB",
+                        "⬢ ULTRON LAB",
                         fontFamily = FontFamily.Monospace,
                         fontSize = 9.sp,
                         letterSpacing = 1.4.sp,
@@ -94,7 +98,7 @@ fun ModelDownloadDialog(onDismiss: () -> Unit) {
                     val listHeight = if (adaptivePx < 360f) adaptivePx.dp else 360.dp
                 Column {
                     Text(
-                        "Wi-Fi recommended — downloads resume automatically. Models are brains, voice packs are voices — both holographically loaded, sir.",
+                        "ULTRON's brain is Google Gemini (online) — paste your free API key below. Voice packs are voices, downloads resume automatically — all holographically loaded, sir.",
                         style = MaterialTheme.typography.bodySmall,
                         color = StarkDim,
                         fontFamily = FontFamily.Monospace,
@@ -114,10 +118,14 @@ fun ModelDownloadDialog(onDismiss: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                         modifier = Modifier.height(listHeight),
                     ) {
-                        items(downloader.catalog) { entry ->
-                            val state = states[entry.fileName]
-                            val installed = downloader.isInstalled(entry)
-
+                        // ---- Gemini brain (ULTRON) --------------------------------
+                        // The brain is Gemini online — no GGUF download. The key is
+                        // the user's own free key from Google AI Studio; it is stored
+                        // only in this app's private prefs, never in code or the repo.
+                        item {
+                            val ctx = LocalContext.current
+                            var keyInput by remember { mutableStateOf(ServiceLocator.geminiApiKey(ctx)) }
+                            var keySaved by remember { mutableStateOf(ServiceLocator.hasGeminiApiKey(ctx)) }
                             Column(
                                 Modifier
                                     .clip(RoundedCornerShape(10.dp))
@@ -125,72 +133,59 @@ fun ModelDownloadDialog(onDismiss: () -> Unit) {
                                     .border(1.dp, StarkCyan.copy(alpha = 0.12f), RoundedCornerShape(10.dp))
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(
-                                            entry.title,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            fontWeight = FontWeight.SemiBold,
-                                            color = StarkIce,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 13.sp,
-                                        )
-                                        Text(
-                                            "${entry.sizeLabel} · ${entry.ramTier}" +
-                                                if (installed) " · INSTALLED ✓" else "",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = if (installed) StarkCyan else StarkDim,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                            letterSpacing = 0.6.sp,
-                                        )
-                                    }
-                                    when {
-                                        state?.status == ModelDownloader.Status.RUNNING ->
-                                            TextButton(onClick = { downloader.cancel(entry.fileName) }) {
-                                                Text("CANCEL", color = StarkDim, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-                                            }
-                                        installed ->
-                                            TextButton(onClick = {
-                                                vm?.switchModel(downloader.installedFile(entry))
-                                                onDismiss()
-                                            }) { Text("ACTIVATE", color = StarkCyan, fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
-                                        else ->
-                                            TextButton(onClick = { downloader.start(entry) }) {
-                                                Text("LOAD", color = StarkCyanGlow, fontFamily = FontFamily.Monospace, fontSize = 11.sp)
-                                            }
+                                Text(
+                                    "GEMINI BRAIN — ONLINE",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = StarkIce,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 13.sp,
+                                )
+                                Text(
+                                    if (keySaved) "● KEY SAVED — brain online" else "○ NO KEY — paste your free key from Google AI Studio",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (keySaved) StarkCyan else StarkAlert,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 10.sp,
+                                    letterSpacing = 0.6.sp,
+                                )
+                                Spacer(Modifier.height(8.dp))
+                                OutlinedTextField(
+                                    value = keyInput,
+                                    onValueChange = { keyInput = it; keySaved = false },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    placeholder = { Text("AIza… free key from Google AI Studio", fontFamily = FontFamily.Monospace, fontSize = 11.sp, color = StarkDim) },
+                                    singleLine = true,
+                                    visualTransformation = PasswordVisualTransformation(),
+                                    shape = RoundedCornerShape(10.dp),
+                                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                        focusedBorderColor = StarkCyan.copy(alpha = 0.42f),
+                                        unfocusedBorderColor = StarkDim.copy(alpha = 0.18f),
+                                        cursorColor = StarkCyan,
+                                        focusedTextColor = StarkIce,
+                                        unfocusedTextColor = StarkIce,
+                                    ),
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    TextButton(onClick = {
+                                        ServiceLocator.setGeminiApiKey(ctx, keyInput)
+                                        keySaved = ServiceLocator.hasGeminiApiKey(ctx)
+                                        vm?.retryModelLoad()
+                                    }) {
+                                        Text("SAVE KEY", color = StarkCyanGlow, fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
-
-                                when (state?.status) {
-                                    ModelDownloader.Status.RUNNING -> {
-                                        Spacer(Modifier.height(6.dp))
-                                        LinearProgressIndicator(
-                                            progress = {
-                                                (state.received.toFloat() / state.total).coerceIn(0f, 1f)
-                                            },
-                                            modifier = Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(50)),
-                                            color = StarkCyan,
-                                            trackColor = StarkCyan.copy(alpha = 0.14f),
-                                        )
-                                        Text(
-                                            "${state.received / 1048576} / ${state.total / 1048576} MB",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = StarkDim,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                        )
-                                    }
-                                    ModelDownloader.Status.FAILED ->
-                                        Text(
-                                            "FAILED — tap LOAD to retry (resumes)",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = StarkAlert,
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 10.sp,
-                                        )
-                                    else -> {}
-                                }
+                                Text(
+                                    "Your chats are sent to Google's Gemini API. The key stays only on this phone — it is never uploaded anywhere.",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = StarkDim,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 10.sp,
+                                    lineHeight = 14.sp,
+                                )
                             }
                         }
 
